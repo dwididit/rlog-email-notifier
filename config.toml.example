@@ -5,9 +5,9 @@
 file = "/var/log/myapp/app.log"  # Path to your Spring Boot log file
 
 [email]
-smtp_server = "smtp-relay.brevo.com"
+smtp_server = "smtp.example.com"
 smtp_port = 587
-username = "YOUR_BREVO_LOGIN"
-password = "YOUR_BREVO_API_KEY"
+username = "your-smtp-username"
+password = "your-smtp-password"
 from = "alerts@yourdomain.com"
-to = "your-email@example.com"
+to = "recipient@example.com"
