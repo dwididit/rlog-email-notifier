@@ -1,0 +1,20 @@
+[Unit]
+Description=Rust Log Email Notifier
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USER
+WorkingDirectory=/opt/rlog-notifier
+ExecStart=/opt/rlog-notifier/rlog-email-notifier
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits
+LimitNOFILE=65536
+MemoryLimit=512M
+
+[Install]
+WantedBy=multi-user.target

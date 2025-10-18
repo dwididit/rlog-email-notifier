@@ -1,0 +1,16 @@
+[package]
+name = "rlog-email-notifier"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+notify = "6"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+lettre = { version = "0.11", features = ["smtp-transport", "tokio1-native-tls"] }
+chrono = "0.4"
+colored = "2"
+sha2 = "0.10"
+anyhow = "1"

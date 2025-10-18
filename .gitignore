@@ -1,0 +1,25 @@
+# Rust build artifacts
+/target
+Cargo.lock
+
+# Configuration with credentials (use config.toml.example as template)
+config.toml
+
+# Log files
+*.log
+output.log
+
+# OS files
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Demo/test scripts (optional - uncomment if you don't want to share)
+# demo.sh
+# simple-demo.sh
+# test-email.sh
+# test-smtp.sh
+# add-error.sh
+# send-unique-error.sh

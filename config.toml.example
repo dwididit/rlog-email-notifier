@@ -1,0 +1,13 @@
+# Rust Log Email Notifier Configuration
+# Copy this file to config.toml and update with your settings
+
+[watch]
+file = "/var/log/myapp/app.log"  # Path to your Spring Boot log file
+
+[email]
+smtp_server = "smtp-relay.brevo.com"
+smtp_port = 587
+username = "YOUR_BREVO_LOGIN"
+password = "YOUR_BREVO_API_KEY"
+from = "alerts@yourdomain.com"
+to = "your-email@example.com"
