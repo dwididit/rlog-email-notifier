@@ -1,15 +1,33 @@
 # Rust Log Email Notifier
 
-A Rust CLI tool that watches Spring Boot log files in real-time, detects stack traces, and sends email alerts.
+A Rust CLI tool for Spring Boot logs with **two workflows**:
+1. **Scan Mode**: Analyze downloaded .log files from production servers offline
+2. **Watch Mode**: Real-time monitoring with email alerts for live servers
+
+## Use Cases
+
+### 📥 Scan Mode (Offline Analysis)
+Perfect for debugging production issues:
+- Download .log files from AWS EC2, Kubernetes, or any server
+- Quickly scan all ERROR and WARN stack traces
+- No configuration needed
+- Works offline on your local machine
+
+### 🔍 Watch Mode (Real-time Monitoring)
+For continuous production monitoring:
+- Tail log files in real-time
+- Auto-send email alerts on errors
+- Deduplication to avoid spam
+- Runs as a service on your server
 
 ## Features
 
-- Real-time log file monitoring (tail mode)
 - Detects ERROR and WARN level logs with stack traces
 - Extracts root cause from "Caused by:" exceptions
-- Sends email alerts via SMTP
+- Sends email alerts via SMTP (watch mode)
 - Deduplication to avoid duplicate alerts
 - Dry-run mode for testing
+- Fast and lightweight (~5-10MB RAM)
 
 ## Installation
 
@@ -17,11 +35,18 @@ A Rust CLI tool that watches Spring Boot log files in real-time, detects stack t
 cargo build --release
 ```
 
-The binary will be available at `target/release/rlog-email-notifier`
+The binary will be available at `target/release/rlog`
+
+**Optional:** Copy to PATH for easy access from anywhere:
+```bash
+sudo cp target/release/rlog /usr/local/bin/
+```
 
 ## Configuration
 
-Copy `config.toml` and update with your settings:
+**Note:** Configuration is only needed for **watch mode**. Scan mode works without any config!
+
+For watch mode, copy `config.toml` and update with your settings:
 
 ```toml
 [watch]
@@ -40,22 +65,59 @@ For Gmail, use an [App Password](https://support.google.com/accounts/answer/1858
 
 ## Usage
 
-Run with default config file (`config.toml`):
+### Quick Start (Scan Mode)
+
+Perfect for analyzing log files downloaded from production servers:
 
 ```bash
-cargo run
+# Just run 'rlog' - automatically scans all .log files in current directory
+rlog
+
+# Scan a specific file
+rlog app.log
+
+# Scan files matching a pattern
+rlog "logs/*.log"
 ```
 
-Specify custom config:
+**Common workflows:**
 
 ```bash
-cargo run -- --config /path/to/config.toml
+# Workflow 1: Download from AWS EC2
+scp -i key.pem ec2-user@ec2-xx-xx-xx.compute.amazonaws.com:/opt/myapp/logs/application.log ~/Downloads/
+cd ~/Downloads
+rlog application.log
+
+# Workflow 2: Download from Elastic Beanstalk
+eb logs --all > app.log
+rlog app.log
+
+# Workflow 3: Download from any server
+scp user@prod-server:/var/log/spring-boot/app.log ~/Downloads/
+cd ~/Downloads
+rlog
 ```
 
-Dry-run mode (no emails sent):
+**Typical log locations on AWS EC2:**
+- `/opt/myapp/logs/application.log`
+- `/var/log/tomcat/catalina.out`
+- `/home/ec2-user/myapp/logs/`
+
+That's it! Super simple.
+
+### Watch Mode (Real-time Monitoring)
+
+For continuous monitoring (requires config.toml):
 
 ```bash
-cargo run -- --dry-run
+# Watch mode with config file
+rlog --watch
+
+# With custom config
+rlog --watch --config /path/to/config.toml
+
+# Dry-run mode (no emails sent)
+rlog --watch --dry-run
 ```
 
 ## Quick Demo
@@ -88,11 +150,12 @@ rlog-email-notifier/
 ├── config.toml         # Configuration
 ├── README.md           # Documentation
 └── src/
-    ├── main.rs         # Entry point
+    ├── main.rs         # Entry point & CLI
     ├── config.rs       # Config loading
     ├── model.rs        # Data structures
     ├── parser.rs       # Log parsing
-    ├── watcher.rs      # File watching
+    ├── watcher.rs      # Real-time file watching
+    ├── scanner.rs      # Offline log scanning
     ├── email.rs        # Email sending
     ├── utils.rs        # Helper functions
     └── tests.rs        # Integration tests
@@ -135,8 +198,18 @@ sudo systemctl status rlog-notifier
 
 See [deploy-guide.md](deploy-guide.md) for complete deployment instructions, Docker setup, and troubleshooting.
 
-## How It Works in Production
+## How It Works
 
+### Scan Mode (Offline)
+```
+📥 Download .log from server
+         ↓
+    rlog app.log
+         ↓
+📊 See all errors & stack traces
+```
+
+### Watch Mode (Production)
 ```
 ┌──────────────────┐
 │  Spring Boot App │
